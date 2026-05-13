@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YolNazorat — Shahar Tirbandlik Tizimi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #111624;
+    --bg3: #161d2e;
+    --card: #1a2235;
+    --border: rgba(255,255,255,0.07);
+    --accent: #00e5a0;
+    --accent2: #ff6b35;
+    --accent3: #4d9fff;
+    --red: #ff4757;
+    --yellow: #ffa502;
+    --green: #00e5a0;
+    --text: #e8edf5;
+    --text2: #8899aa;
+    --text3: #4a5568;
+    --r: 12px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .logo span { color: var(--accent); }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .live-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,229,160,0.1);
+    border: 1px solid rgba(0,229,160,0.3);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .live-dot {
+    width: 7px; height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity:1; transform: scale(1); }
+    50% { opacity:0.4; transform: scale(0.8); }
+  }
+
+  .time-display {
+    font-size: 13px;
+    color: var(--text2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* LAYOUT */
+  .app {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    grid-template-rows: auto;
+    height: calc(100vh - 64px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .sidebar-section {
+    padding: 1.2rem 1.2rem 0;
+  }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    font-weight: 500;
+    margin-bottom: 0.8rem;
+  }
+
+  /* STAT CARDS */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+
+  .stat-value {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  .stat-card.green .stat-value { color: var(--green); }
+  .stat-card.red .stat-value { color: var(--red); }
+  .stat-card.yellow .stat-value { color: var(--yellow); }
+  .stat-card.blue .stat-value { color: var(--accent3); }
+
+  /* ROAD LIST */
+  .road-list { padding: 0 1.2rem 1rem; }
+
+  .road-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .road-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 3px 0 0 3px;
+  }
+
+  .road-item.green::before { background: var(--green); }
+  .road-item.yellow::before { background: var(--yellow); }
+  .road-item.red::before { background: var(--red); }
+
+  .road-item:hover {
+    border-color: rgba(255,255,255,0.15);
+    background: var(--bg3);
+  }
+
+  .road-item.active {
+    border-color: var(--accent);
+    background: rgba(0,229,160,0.05);
+  }
+
+  .road-name {
+    font-weight: 500;
+    font-size: 13px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .road-speed {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+  }
+
+  .road-speed.green { color: var(--green); }
+  .road-speed.yellow { color: var(--yellow); }
+  .road-speed.red { color: var(--red); }
+
+  .road-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  .traffic-bar {
+    height: 4px;
+    background: var(--bg);
+    border-radius: 4px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+
+  .traffic-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1s ease;
+  }
+
+  .traffic-fill.green { background: var(--green); }
+  .traffic-fill.yellow { background: var(--yellow); }
+  .traffic-fill.red { background: var(--red); }
+
+  /* REPORT FORM */
+  .report-section {
+    padding: 0 1.2rem 1.2rem;
+    margin-top: auto;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+  }
+
+  .report-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .report-select, .report-input {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .report-select:focus, .report-input:focus {
+    border-color: var(--accent);
+  }
+
+  .report-select option { background: var(--card); }
+
+  .report-btn {
+    background: var(--accent);
+    color: #0a1a12;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-weight: 600;
+    font-size: 13px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .report-btn:hover { background: #00c988; transform: translateY(-1px); }
+  .report-btn:active { transform: translateY(0); }
+
+  /* MAIN CONTENT */
+  .main-content {
+    display: grid;
+    grid-template-rows: 1fr 220px;
+    overflow: hidden;
+  }
+
+  /* MAP AREA */
+  .map-area {
+    position: relative;
+    overflow: hidden;
+    background: var(--bg3);
+  }
+
+  .map-canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  .map-overlay {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .map-btn {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 16px;
+  }
+
+  .map-btn:hover {
+    background: var(--card);
+    border-color: rgba(255,255,255,0.15);
+  }
+
+  .map-legend {
+    position: absolute;
+    bottom: 1rem;
+    left: 1rem;
+    background: rgba(10,14,26,0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    gap: 16px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+
+  /* TOOLTIP */
+  .map-tooltip {
+    position: absolute;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+    pointer-events: none;
+    display: none;
+    min-width: 160px;
+    z-index: 10;
+  }
+
+  .tooltip-title {
+    font-weight: 500;
+    margin-bottom: 4px;
+    font-size: 13px;
+  }
+
+  .tooltip-row {
+    display: flex;
+    justify-content: space-between;
+    color: var(--text2);
+    margin-top: 3px;
+  }
+
+  /* BOTTOM PANEL */
+  .bottom-panel {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    overflow: hidden;
+  }
+
+  .panel-section {
+    padding: 1rem 1.2rem;
+    border-right: 1px solid var(--border);
+  }
+
+  .panel-section:last-child { border-right: none; }
+
+  .panel-title {
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 0.8rem;
+    font-weight: 500;
+  }
+
+  /* CAMERAS */
+  .camera-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .camera-feed {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    aspect-ratio: 16/9;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .camera-feed canvas { width: 100%; height: 100%; display: block; }
+
+  .camera-label {
+    position: absolute;
+    bottom: 4px;
+    left: 6px;
+    font-size: 9px;
+    color: rgba(255,255,255,0.7);
+    background: rgba(0,0,0,0.5);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .camera-status {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    width: 6px; height: 6px;
+    background: var(--red);
+    border-radius: 50%;
+    animation: pulse 1s infinite;
+  }
+
+  /* ALTERNATIVE ROUTES */
+  .route-list { display: flex; flex-direction: column; gap: 6px; }
+
+  .route-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .route-item:hover {
+    border-color: var(--accent);
+    background: rgba(0,229,160,0.05);
+  }
+
+  .route-icon {
+    width: 28px; height: 28px;
+    background: rgba(0,229,160,0.1);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .route-info { flex: 1; min-width: 0; }
+
+  .route-name {
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .route-detail {
+    font-size: 10px;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+
+  .route-save {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .route-save.green { color: var(--green); }
+  .route-save.yellow { color: var(--yellow); }
+
+  /* EVENTS / REPORTS */
+  .event-list { display: flex; flex-direction: column; gap: 6px; }
+
+  .event-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .event-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+
+  .event-dot.red { background: var(--red); }
+  .event-dot.yellow { background: var(--yellow); }
+  .event-dot.accent { background: var(--accent); }
+
+  .event-text { line-height: 1.4; }
+  .event-time { color: var(--text3); font-size: 10px; margin-top: 1px; }
+
+  /* TOAST */
+  .toast-container {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 999;
+  }
+
+  .toast {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    max-width: 280px;
+    animation: slideIn 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toast.warning { border-left-color: var(--yellow); }
+  .toast.danger { border-left-color: var(--red); }
+
+  @keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  @keyframes slideOut {
+    from { transform: translateX(0); opacity: 1; }
+    to { transform: translateX(100%); opacity: 0; }
+  }
+
+  /* NOTIFICATION COUNTER */
+  .notif-count {
+    background: var(--red);
+    color: white;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* CAMERA MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 640px;
+    max-width: 90vw;
+    overflow: hidden;
+  }
+
+  .modal-header {
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 18px;
+    padding: 4px;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+
+  .modal-close:hover { background: var(--card); color: var(--text); }
+
+  .modal-body { padding: 1.2rem; }
+
+  .modal-canvas {
+    width: 100%;
+    border-radius: 10px;
+    background: var(--bg3);
+    display: block;
+  }
+
+  .modal-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-top: 1rem;
+  }
+
+  .modal-stat {
+    background: var(--card);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .modal-stat-val {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .modal-stat-label {
+    font-size: 10px;
+    color: var(--text2);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Yol<span>Nazorat</span></div>
+  <div class="header-right">
+    <div class="live-badge">
+      <div class="live-dot"></div>
+      JONLI EFIR
+    </div>
+    <span class="time-display" id="clock">00:00:00</span>
+    <div class="notif-count" id="notifCount">3</div>
+  </div>
+</header>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="section-label">Umumiy ko'rsatkichlar</div>
+      <div class="stat-grid">
+        <div class="stat-card green">
+          <div class="stat-value" id="statFree">12</div>
+          <div class="stat-label">Erkin yo'l</div>
+        </div>
+        <div class="stat-card yellow">
+          <div class="stat-value" id="statMedium">5</div>
+          <div class="stat-label">O'rta tirbandlik</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-value" id="statHeavy">3</div>
+          <div class="stat-label">Og'ir tirbandlik</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-value" id="statIncident">2</div>
+          <div class="stat-label">Hodisalar</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="road-list">
+      <div class="section-label" style="padding: 0 0 0.5rem;">Asosiy yo'llar</div>
+      <div id="roadListContainer"></div>
+    </div>
+
+    <div class="report-section">
+      <div class="section-label" style="margin-bottom:0.8rem;">Foydalanuvchi hisoboti</div>
+      <div class="report-form">
+        <select class="report-select" id="reportRoad">
+          <option value="">Yo'lni tanlang</option>
+        </select>
+        <select class="report-select" id="reportType">
+          <option value="">Hodisa turini tanlang</option>
+          <option value="accident">Avtohalokat</option>
+          <option value="traffic">Og'ir tirbandlik</option>
+          <option value="roadwork">Yo'l ta'miri</option>
+          <option value="closure">Yo'l yopilgan</option>
+          <option value="hazard">Xavfli vaziyat</option>
+        </select>
+        <input class="report-input" type="text" id="reportDesc" placeholder="Qisqacha tavsif (ixtiyoriy)">
+        <button class="report-btn" onclick="submitReport()">
+          <i class="ti ti-send"></i> Hisobot yuborish
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-content">
+
+    <!-- MAP -->
+    <div class="map-area">
+      <canvas class="map-canvas" id="mapCanvas"></canvas>
+
+      <div class="map-overlay">
+        <div class="map-btn" title="Kattalashtirish" onclick="mapZoom(1)"><i class="ti ti-plus"></i></div>
+        <div class="map-btn" title="Kichraytirish" onclick="mapZoom(-1)"><i class="ti ti-minus"></i></div>
+        <div class="map-btn" title="Yangilash" onclick="refreshMap()"><i class="ti ti-refresh"></i></div>
+      </div>
+
+      <div class="map-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Erkin</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--yellow)"></div>O'rta</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Og'ir</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent3)"></div>Kamera</div>
+      </div>
+
+      <div class="map-tooltip" id="mapTooltip">
+        <div class="tooltip-title" id="tooltipTitle"></div>
+        <div class="tooltip-row"><span>Tezlik:</span><span id="tooltipSpeed"></span></div>
+        <div class="tooltip-row"><span>Tirbandlik:</span><span id="tooltipTraffic"></span></div>
+        <div class="tooltip-row"><span>Holat:</span><span id="tooltipStatus"></span></div>
+      </div>
+    </div>
+
+    <!-- BOTTOM PANEL -->
+    <div class="bottom-panel">
+
+      <!-- CAMERAS -->
+      <div class="panel-section">
+        <div class="panel-title"><i class="ti ti-camera"></i> Yo'l kameralari</div>
+        <div class="camera-grid" id="cameraGrid"></div>
+      </div>
+
+      <!-- ALTERNATIVE ROUTES -->
+      <div class="panel-section">
+        <div class="panel-title"><i class="ti ti-route"></i> Muqobil yo'llar</div>
+        <div class="route-list" id="routeList"></div>
+      </div>
+
+      <!-- EVENTS -->
+      <div class="panel-section">
+        <div class="panel-title"><i class="ti ti-alert-triangle"></i> Hodisalar va hisobotlar</div>
+        <div class="event-list" id="eventList"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- CAMERA MODAL -->
+<div class="modal-overlay" id="cameraModal" onclick="closeCameraModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalCamTitle">Kamera ko'rinishi</div>
+      <button class="modal-close" onclick="document.getElementById('cameraModal').classList.remove('open')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <canvas class="modal-canvas" id="modalCanvas" width="600" height="280"></canvas>
+      <div class="modal-info">
+        <div class="modal-stat">
+          <div class="modal-stat-val" id="modalSpeed" style="color:var(--green)">-</div>
+          <div class="modal-stat-label">O'rtacha tezlik</div>
+        </div>
+        <div class="modal-stat">
+          <div class="modal-stat-val" id="modalDensity" style="color:var(--yellow)">-</div>
+          <div class="modal-stat-label">Zichlik (%)</div>
+        </div>
+        <div class="modal-stat">
+          <div class="modal-stat-val" id="modalFlow" style="color:var(--accent3)">-</div>
+          <div class="modal-stat-label">Oqim (avto/min)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const roads = [
+  { id:1, name:"Mustaqillik ko'chasi",    status:"green",  speed:65, load:20, length:"4.2 km" },
+  { id:2, name:"Amir Temur xiyoboni",     status:"yellow", speed:40, load:55, length:"3.8 km" },
+  { id:3, name:"Shayxontohur ko'chasi",   status:"red",    speed:15, load:90, length:"2.1 km" },
+  { id:4, name:"Chilonzor magistrali",    status:"yellow", speed:35, load:60, length:"5.6 km" },
+  { id:5, name:"Yunusobod shoh ko'cha",   status:"green",  speed:70, load:15, length:"3.4 km" },
+  { id:6, name:"Sebzor ko'chasi",         status:"red",    speed:10, load:95, length:"1.8 km" },
+  { id:7, name:"Mirobod ko'chasi",        status:"green",  speed:60, load:30, length:"2.9 km" },
+  { id:8, name:"TATU ko'chasi",           status:"yellow", speed:45, load:50, length:"2.3 km" },
+  { id:9, name:"Buyuk Ipak Yo'li",        status:"red",    speed:20, load:85, length:"6.1 km" },
+  { id:10,name:"Hamza ko'chasi",          status:"green",  speed:55, load:35, length:"1.7 km" },
+];
+
+const cameras = [
+  { id:1, name:"Mustaqillik/Shahrisabz", roadId:1, speed:65, density:20, flow:22 },
+  { id:2, name:"Amir Temur / Shayxontohur", roadId:2, speed:38, density:58, flow:35 },
+  { id:3, name:"Chilonzor metro", roadId:4, speed:32, density:65, flow:40 },
+  { id:4, name:"Sebzor bozori", roadId:6, speed:8, density:95, flow:8 },
+];
+
+const alternativeRoutes = [
+  { from:"Shayxontohur", to:"Markaz", via:"Sebzor — Beruniy", time:12, timeSave:8, status:"green" },
+  { from:"Chilonzor",    to:"Yunusobod", via:"Amir Temur — Mirobod", time:18, timeSave:4, status:"yellow" },
+  { from:"Sebzor",       to:"Mirobod", via:"Hamza — TATU", time:15, timeSave:12, status:"green" },
+];
+
+const events = [
+  { type:"red",    text:"Shayxontohur — avtohalokat (2 avtomobil)", time:"14:32" },
+  { type:"yellow", text:"Sebzor — yo'l ta'mir ishlari davom etmoqda", time:"13:15" },
+  { type:"yellow", text:"Chilonzor — og'ir tirbandlik kuzatilmoqda", time:"12:50" },
+  { type:"accent", text:"Foydalanuvchi: Buyuk Ipak Yo'li — tirbandlik", time:"14:40" },
+  { type:"red",    text:"Yunusobod — signalizatsiya nosozligi", time:"11:30" },
+];
+
+// Map points (relative coords)
+const mapRoads = [
+  { id:1,  pts:[[0.1,0.3],[0.35,0.3],[0.35,0.55]], name:"Mustaqillik ko'chasi", status:"green"  },
+  { id:2,  pts:[[0.35,0.3],[0.65,0.3]], name:"Amir Temur xiyoboni",    status:"yellow" },
+  { id:3,  pts:[[0.35,0.3],[0.35,0.1],[0.6,0.1]], name:"Shayxontohur ko'chasi", status:"red"    },
+  { id:4,  pts:[[0.1,0.55],[0.35,0.55],[0.55,0.75]], name:"Chilonzor magistrali", status:"yellow" },
+  { id:5,  pts:[[0.65,0.3],[0.9,0.15]], name:"Yunusobod shoh ko'cha",  status:"green"  },
+  { id:6,  pts:[[0.35,0.55],[0.2,0.8]], name:"Sebzor ko'chasi",        status:"red"    },
+  { id:7,  pts:[[0.35,0.55],[0.65,0.55],[0.65,0.3]], name:"Mirobod ko'chasi",    status:"green"  },
+  { id:8,  pts:[[0.65,0.3],[0.65,0.55],[0.9,0.55]], name:"TATU ko'chasi",        status:"yellow" },
+  { id:9,  pts:[[0.1,0.3],[0.1,0.55],[0.1,0.8]], name:"Buyuk Ipak Yo'li",      status:"red"    },
+  { id:10, pts:[[0.55,0.75],[0.9,0.75]], name:"Hamza ko'chasi",         status:"green"  },
+];
+
+const camPositions = [
+  { id:1, x:0.22, y:0.3 },
+  { id:2, x:0.35, y:0.3 },
+  { id:3, x:0.35, y:0.55 },
+  { id:4, x:0.27, y:0.68 },
+];
+
+const colors = { green:"#00e5a0", yellow:"#ffa502", red:"#ff4757", accent3:"#4d9fff" };
+
+// ===== CLOCK =====
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('uz-UZ', { hour12: false });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ===== ROAD LIST =====
+function renderRoadList() {
+  const container = document.getElementById('roadListContainer');
+  const select = document.getElementById('reportRoad');
+  container.innerHTML = '';
+  select.innerHTML = '<option value="">Yo\'lni tanlang</option>';
+
+  roads.forEach(road => {
+    const statusLabel = { green:"Erkin", yellow:"O'rta", red:"Og'ir" }[road.status];
+    const div = document.createElement('div');
+    div.className = `road-item ${road.status}`;
+    div.innerHTML = `
+      <div class="road-name">
+        <span>${road.name}</span>
+        <span class="road-speed ${road.status}">${road.speed} km/h</span>
+      </div>
+      <div class="road-meta">
+        <i class="ti ti-map-pin" style="font-size:12px"></i>${road.length}
+        <span style="color:${colors[road.status]}">${statusLabel}</span>
+      </div>
+      <div class="traffic-bar">
+        <div class="traffic-fill ${road.status}" style="width:${road.load}%"></div>
+      </div>`;
+    div.onclick = () => highlightRoad(road.id);
+    container.appendChild(div);
+
+    const opt = document.createElement('option');
+    opt.value = road.id;
+    opt.textContent = road.name;
+    select.appendChild(opt);
+  });
+}
+
+// ===== MAP CANVAS =====
+const mapCanvas = document.getElementById('mapCanvas');
+const mapCtx = mapCanvas.getContext('2d');
+let mapScale = 1;
+let hoveredRoad = null;
+let animOffset = 0;
+
+function resizeMap() {
+  const parent = mapCanvas.parentElement;
+  mapCanvas.width = parent.clientWidth;
+  mapCanvas.height = parent.clientHeight;
+  drawMap();
+}
+
+function drawMap() {
+  const W = mapCanvas.width, H = mapCanvas.height;
+  mapCtx.clearRect(0,0,W,H);
+
+  // Background grid
+  mapCtx.strokeStyle = 'rgba(255,255,255,0.03)';
+  mapCtx.lineWidth = 1;
+  for(let x=0; x<W; x+=40) { mapCtx.beginPath(); mapCtx.moveTo(x,0); mapCtx.lineTo(x,H); mapCtx.stroke(); }
+  for(let y=0; y<H; y+=40) { mapCtx.beginPath(); mapCtx.moveTo(0,y); mapCtx.lineTo(W,y); mapCtx.stroke(); }
+
+  // Roads
+  mapRoads.forEach(r => {
+    const pts = r.pts.map(([px,py]) => [px*W, py*H]);
+    const col = colors[r.status];
+    const isHovered = hoveredRoad === r.id;
+
+    // Glow
+    if(isHovered) {
+      mapCtx.save();
+      mapCtx.shadowColor = col;
+      mapCtx.shadowBlur = 12;
+    }
+
+    mapCtx.beginPath();
+    mapCtx.moveTo(...pts[0]);
+    pts.slice(1).forEach(p => mapCtx.lineTo(...p));
+    mapCtx.strokeStyle = col;
+    mapCtx.lineWidth = isHovered ? 8 : 5;
+    mapCtx.lineCap = 'round';
+    mapCtx.lineJoin = 'round';
+    mapCtx.stroke();
+
+    // Dashes for traffic animation
+    if(r.status === 'red') {
+      mapCtx.setLineDash([12, 18]);
+      mapCtx.lineDashOffset = -animOffset;
+      mapCtx.strokeStyle = 'rgba(255,255,255,0.15)';
+      mapCtx.lineWidth = 2;
+      mapCtx.stroke();
+      mapCtx.setLineDash([]);
+    }
+
+    if(isHovered) mapCtx.restore();
+  });
+
+  // Cameras
+  camPositions.forEach(cam => {
+    const cx = cam.x * W, cy = cam.y * H;
+    mapCtx.beginPath();
+    mapCtx.arc(cx, cy, 7, 0, Math.PI*2);
+    mapCtx.fillStyle = colors.accent3;
+    mapCtx.fill();
+    mapCtx.beginPath();
+    mapCtx.arc(cx, cy, 11, 0, Math.PI*2);
+    mapCtx.strokeStyle = 'rgba(77,159,255,0.4)';
+    mapCtx.lineWidth = 2;
+    mapCtx.stroke();
+  });
+
+  // Incident markers
+  [{ x:0.35, y:0.1 }, { x:0.27, y:0.68 }].forEach(pos => {
+    const cx = pos.x*W, cy = pos.y*H;
+    const pulseFactor = 0.5 + 0.5 * Math.sin(Date.now()/400);
+    mapCtx.beginPath();
+    mapCtx.arc(cx, cy, 8 + pulseFactor*4, 0, Math.PI*2);
+    mapCtx.strokeStyle = `rgba(255,71,87,${0.3+pulseFactor*0.3})`;
+    mapCtx.lineWidth = 2;
+    mapCtx.stroke();
+    mapCtx.beginPath();
+    mapCtx.arc(cx, cy, 7, 0, Math.PI*2);
+    mapCtx.fillStyle = colors.red;
+    mapCtx.fill();
+  });
+}
+
+function animateMap() {
+  animOffset = (animOffset + 0.5) % 30;
+  drawMap();
+  requestAnimationFrame(animateMap);
+}
+
+function mapZoom(dir) {
+  mapScale = Math.max(0.8, Math.min(2, mapScale + dir * 0.2));
+  mapCanvas.style.transform = `scale(${mapScale})`;
+}
+
+function refreshMap() {
+  roads.forEach(r => {
+    r.speed = Math.max(10, r.speed + (Math.random()-0.5)*10);
+    r.load = Math.min(100, Math.max(5, r.load + (Math.random()-0.5)*10));
+  });
+  renderRoadList();
+  showToast("Yangilandi", "Ma'lumotlar yangilandi", "success");
+}
+
+function highlightRoad(id) {
+  hoveredRoad = id;
+  document.querySelectorAll('.road-item').forEach((el,i) => {
+    el.classList.toggle('active', roads[i].id === id);
+  });
+}
+
+// Map hover
+mapCanvas.addEventListener('mousemove', e => {
+  const rect = mapCanvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) / mapCanvas.width;
+  const my = (e.clientY - rect.top) / mapCanvas.height;
+  const W = mapCanvas.width, H = mapCanvas.height;
+  const tooltip = document.getElementById('mapTooltip');
+
+  let found = null;
+  mapRoads.forEach(r => {
+    const pts = r.pts.map(([px,py]) => [px*W, py*H]);
+    for(let i=0; i<pts.length-1; i++) {
+      const dist = distToSegment(mx*W, my*H, pts[i][0], pts[i][1], pts[i+1][0], pts[i+1][1]);
+      if(dist < 12) found = r;
+    }
+  });
+
+  if(found) {
+    hoveredRoad = found.id;
+    const road = roads.find(r => r.id === found.id);
+    document.getElementById('tooltipTitle').textContent = found.name;
+    document.getElementById('tooltipSpeed').textContent = (road?.speed || '-') + ' km/h';
+    document.getElementById('tooltipTraffic').textContent = (road?.load || '-') + '%';
+    document.getElementById('tooltipStatus').textContent = { green:"Erkin", yellow:"O'rta", red:"Og'ir" }[found.status];
+    tooltip.style.display = 'block';
+    tooltip.style.left = (e.clientX - rect.left + 14) + 'px';
+    tooltip.style.top = (e.clientY - rect.top - 60) + 'px';
+  } else {
+    hoveredRoad = null;
+    tooltip.style.display = 'none';
+  }
+});
+
+mapCanvas.addEventListener('mouseleave', () => {
+  hoveredRoad = null;
+  document.getElementById('mapTooltip').style.display = 'none';
+});
+
+function distToSegment(px, py, ax, ay, bx, by) {
+  const dx = bx-ax, dy = by-ay;
+  const len2 = dx*dx+dy*dy;
+  if(len2 === 0) return Math.hypot(px-ax, py-ay);
+  const t = Math.max(0, Math.min(1, ((px-ax)*dx+(py-ay)*dy)/len2));
+  return Math.hypot(px-(ax+t*dx), py-(ay+t*dy));
+}
+
+// ===== CAMERAS =====
+let cameraIntervals = [];
+let cameraAnimFrames = [];
+
+function renderCameras() {
+  const grid = document.getElementById('cameraGrid');
+  grid.innerHTML = '';
+  cameraIntervals.forEach(i => clearInterval(i));
+  cameraIntervals = [];
+
+  cameras.forEach(cam => {
+    const div = document.createElement('div');
+    div.className = 'camera-feed';
+    div.innerHTML = `<canvas width="200" height="120"></canvas>
+      <div class="camera-label">${cam.name}</div>
+      <div class="camera-status"></div>`;
+    div.onclick = () => openCameraModal(cam);
+    grid.appendChild(div);
+
+    const canvas = div.querySelector('canvas');
+    const ctx = canvas.getContext('2d');
+    drawCameraFeed(ctx, cam, canvas.width, canvas.height);
+    const interval = setInterval(() => drawCameraFeed(ctx, cam, canvas.width, canvas.height), 80);
+    cameraIntervals.push(interval);
+  });
+}
+
+function drawCameraFeed(ctx, cam, W, H) {
+  // Road background
+  ctx.fillStyle = '#1a1f2e';
+  ctx.fillRect(0,0,W,H);
+
+  // Road lanes
+  ctx.fillStyle = '#252b3a';
+  ctx.fillRect(W*0.2, 0, W*0.6, H);
+
+  // Lane markings (animated)
+  const t = Date.now() / 300;
+  ctx.setLineDash([12,10]);
+  ctx.lineDashOffset = -(t % 22);
+  ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+  ctx.lineWidth = 1.5;
+  [0.4,0.6].forEach(x => {
+    ctx.beginPath();
+    ctx.moveTo(W*x, 0);
+    ctx.lineTo(W*x, H);
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+
+  // Cars
+  const numCars = Math.floor(cam.density / 14);
+  const carSeed = Math.floor(Date.now() / 80);
+  for(let i=0; i<numCars; i++) {
+    const lane = [0.27, 0.47, 0.67][i%3];
+    const yPos = ((carSeed * (i+1) * 2147 + i * 1234) % H + H) % H;
+    const carStatus = cam.density > 70 ? '#ff6b6b' : cam.density > 40 ? '#ffa502' : '#aaffcc';
+    ctx.fillStyle = carStatus;
+    ctx.beginPath();
+    ctx.roundRect(W*lane - 7, yPos - 14, 14, 22, 3);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.fillRect(W*lane - 5, yPos - 12, 10, 4);
+    ctx.fillRect(W*lane - 5, yPos + 4, 10, 4);
+  }
+
+  // Status overlay
+  const overlayColor = cam.density > 70 ? 'rgba(255,71,87,0.08)' : cam.density > 40 ? 'rgba(255,165,2,0.05)' : 'rgba(0,229,160,0.04)';
+  ctx.fillStyle = overlayColor;
+  ctx.fillRect(0,0,W,H);
+
+  // Scanlines (CRT effect)
+  for(let y=0; y<H; y+=3) {
+    ctx.fillStyle = 'rgba(0,0,0,0.06)';
+    ctx.fillRect(0,y,W,1);
+  }
+}
+
+// Camera Modal
+function openCameraModal(cam) {
+  const modal = document.getElementById('cameraModal');
+  document.getElementById('modalCamTitle').textContent = cam.name + ' — jonli surat';
+  document.getElementById('modalSpeed').textContent = cam.speed + ' km/h';
+  document.getElementById('modalDensity').textContent = cam.density + '%';
+  document.getElementById('modalFlow').textContent = cam.flow;
+  modal.classList.add('open');
+
+  const canvas = document.getElementById('modalCanvas');
+  const ctx = canvas.getContext('2d');
+  function drawModal() {
+    if(!modal.classList.contains('open')) return;
+    drawCameraFeed(ctx, cam, canvas.width, canvas.height);
+    requestAnimationFrame(drawModal);
+  }
+  drawModal();
+}
+
+function closeCameraModal(e) {
+  if(e.target.id === 'cameraModal') {
+    document.getElementById('cameraModal').classList.remove('open');
+  }
+}
+
+// ===== ROUTES =====
+function renderRoutes() {
+  const list = document.getElementById('routeList');
+  list.innerHTML = '';
+  alternativeRoutes.forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'route-item';
+    div.innerHTML = `
+      <div class="route-icon"><i class="ti ti-arrow-fork"></i></div>
+      <div class="route-info">
+        <div class="route-name">${r.from} → ${r.to}</div>
+        <div class="route-detail">${r.via} · ${r.time} daq</div>
+      </div>
+      <div class="route-save ${r.status}">-${r.timeSave}d</div>`;
+    div.onclick = () => showToast("Yo'l", `${r.via} orqali alternativ yo'l tanlandi`, "info");
+    list.appendChild(div);
+  });
+}
+
+// ===== EVENTS =====
+function renderEvents() {
+  const list = document.getElementById('eventList');
+  list.innerHTML = '';
+  events.forEach(ev => {
+    const div = document.createElement('div');
+    div.className = 'event-item';
+    div.innerHTML = `
+      <div class="event-dot ${ev.type}"></div>
+      <div>
+        <div class="event-text">${ev.text}</div>
+        <div class="event-time">${ev.time}</div>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+// ===== REPORT =====
+function submitReport() {
+  const road = document.getElementById('reportRoad').value;
+  const type = document.getElementById('reportType').value;
+  const desc = document.getElementById('reportDesc').value;
+
+  if(!road || !type) { showToast("Xato", "Iltimos, yo'l va hodisa turini tanlang", "danger"); return; }
+
+  const roadName = roads.find(r=>r.id == road)?.name || '';
+  const typeLabel = {accident:"Avtohalokat",traffic:"Og'ir tirbandlik",roadwork:"Yo'l ta'miri",closure:"Yo'l yopilgan",hazard:"Xavfli vaziyat"}[type];
+
+  events.unshift({ type:"accent", text:`Foydalanuvchi: ${roadName} — ${typeLabel}${desc ? ': '+desc : ''}`, time: new Date().toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'}) });
+  if(events.length > 6) events.pop();
+  renderEvents();
+
+  document.getElementById('reportRoad').value = '';
+  document.getElementById('reportType').value = '';
+  document.getElementById('reportDesc').value = '';
+
+  const notif = document.getElementById('notifCount');
+  notif.textContent = parseInt(notif.textContent)+1;
+
+  showToast("Muvaffaqiyat!", `Hisobotingiz qabul qilindi. Rahmat!`, "success");
+}
+
+// ===== TOAST =====
+function showToast(title, msg, type="success") {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  const cls = { success:"", warning:"warning", danger:"danger", info:"" }[type] || '';
+  toast.className = `toast ${cls}`;
+  toast.innerHTML = `<i class="ti ti-${type==='success'?'check':type==='danger'?'alert-circle':'info-circle'}" style="font-size:16px;color:var(--${type==='success'?'green':type==='danger'?'red':'accent3'})"></i>
+    <div><strong style="font-size:13px">${title}</strong><br><span style="font-size:12px;color:var(--text2)">${msg}</span></div>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.animation = 'slideOut 0.3s ease forwards';
+    setTimeout(() => toast.remove(), 300);
+  }, 3500);
+}
+
+// Auto toasts
+const autoToasts = [
+  [8000,  "Ogohlantirish", "Shayxontohur ko'chasida tirbandlik kuchaydi", "warning"],
+  [16000, "Hodisa",        "Sebzor ko'chasida ta'mir ishlari tugamoqda", "info"],
+  [24000, "Yangi hisobot", "Foydalanuvchi: Buyuk Ipak Yo'li — og'ir tirbandlik", "warning"],
+];
+autoToasts.forEach(([delay, title, msg, type]) => setTimeout(() => showToast(title, msg, type), delay));
+
+// ===== INIT =====
+window.addEventListener('resize', resizeMap);
+resizeMap();
+renderRoadList();
+renderCameras();
+renderRoutes();
+renderEvents();
+animateMap();
+
+// Live updates
+setInterval(() => {
+  roads.forEach(r => {
+    r.speed = Math.max(8, Math.min(90, r.speed + (Math.random()-0.5)*4));
+    r.load = Math.min(100, Math.max(5, r.load + (Math.random()-0.5)*5));
+    if(r.load < 35) r.status = 'green';
+    else if(r.load < 65) r.status = 'yellow';
+    else r.status = 'red';
+  });
+
+  const green = roads.filter(r=>r.status==='green').length;
+  const yellow = roads.filter(r=>r.status==='yellow').length;
+  const red = roads.filter(r=>r.status==='red').length;
+  document.getElementById('statFree').textContent = green;
+  document.getElementById('statMedium').textContent = yellow;
+  document.getElementById('statHeavy').textContent = red;
+
+  renderRoadList();
+}, 5000);
+
+// Update camera stats
+setInterval(() => {
+  cameras.forEach(c => {
+    c.speed = Math.max(5, Math.min(90, c.speed + (Math.random()-0.5)*5));
+    c.density = Math.min(100, Math.max(5, c.density + (Math.random()-0.5)*5));
+    c.flow = Math.max(2, Math.min(60, c.flow + (Math.random()-0.5)*3));
+  });
+}, 3000);
+</script>
+</body>
+</html>
